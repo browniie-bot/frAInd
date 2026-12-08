@@ -2,10 +2,10 @@ import os
 
 from langchain import OpenAI, LLMChain, PromptTemplate
 from langchain.memory import ConversationBufferMemory
-from elevenlabs import set_api_key, generate
+from elevenlabs.client import ElevenLabs
 
 
-set_api_key(os.environ["ELEVEN_LABS_API_KEY"])
+client = ElevenLabs(api_key=os.environ["ELEVEN_LABS_API_KEY"])
 
 def get_response(human_input: str):
     template = """
@@ -40,9 +40,10 @@ def get_response(human_input: str):
     return message
 
 def get_voice(message: str):
-    audio = generate(
+    # "Josh" is the premade voice with this id
+    audio = client.text_to_speech.convert(
+        voice_id = "TxGEqnHWrfWFTfGW9XjX",
         text = message,
-        voice = "Josh",
-        model = "eleven_monolingual_v1"
+        model_id = "eleven_monolingual_v1"
     )
-    return audio
+    return b"".join(audio)
